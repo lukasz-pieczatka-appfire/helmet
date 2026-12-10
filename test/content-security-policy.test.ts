@@ -6,6 +6,7 @@ import contentSecurityPolicy, {
   getDefaultDirectives,
   dangerouslyDisableDefaultSrc,
 } from "../middlewares/content-security-policy";
+import { resetWarnedMessagesForTesting } from "../middlewares/option-guards";
 
 async function checkCsp({
   middlewareArgs,
@@ -555,5 +556,50 @@ describe("getDefaultDirectives", () => {
     expect(getDefaultDirectives).toBe(
       contentSecurityPolicy.getDefaultDirectives
     );
+  });
+});
+
+describe("Content-Security-Policy warnings for removed options", () => {
+  let warn: jest.SpyInstance;
+
+  beforeEach(() => {
+    resetWarnedMessagesForTesting();
+    warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    warn.mockRestore();
+  });
+
+  const cases: ReadonlyArray<[string, string]> = [
+    [
+      "browserSniff",
+      "Content-Security-Policy middleware no longer supports the `browserSniff` parameter. See <https://github.com/helmetjs/csp/issues/97> for more info.",
+    ],
+    [
+      "setAllHeaders",
+      "Content-Security-Policy middleware no longer supports the `setAllHeaders` parameter. See <https://github.com/helmetjs/helmet/wiki/Setting-legacy-Content-Security-Policy-headers-in-Helmet-4> if you need help replicating this behavior.",
+    ],
+    [
+      "loose",
+      "Content-Security-Policy middleware no longer supports the `loose` parameter.",
+    ],
+    [
+      "disableAndroid",
+      "Content-Security-Policy middleware no longer supports the `disableAndroid` parameter.",
+    ],
+  ];
+
+  for (const [key, message] of cases) {
+    it(`warns once about the removed \`${key}\` option`, () => {
+      contentSecurityPolicy({ [key]: true } as any);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(message);
+    });
+  }
+
+  it("does not warn for supported options", () => {
+    contentSecurityPolicy({ useDefaults: true });
+    expect(warn).not.toHaveBeenCalled();
   });
 });

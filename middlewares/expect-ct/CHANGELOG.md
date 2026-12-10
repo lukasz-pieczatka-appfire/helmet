@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Throw if the miscased `maxage` or `reportURI` options are passed
+
 ## 1.0.0 - 2020-08-02
 
 ### Changed
