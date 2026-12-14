@@ -593,6 +593,7 @@ describe("Content-Security-Policy warnings for removed options", () => {
   for (const [key, message] of cases) {
     it(`warns once about the removed \`${key}\` option`, () => {
       contentSecurityPolicy({ [key]: true } as any);
+      contentSecurityPolicy({ [key]: true } as any);
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn).toHaveBeenCalledWith(message);
     });
