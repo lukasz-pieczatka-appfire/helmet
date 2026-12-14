@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `helmet.contentSecurityPolicy`, `helmet.expectCt` and `helmet.hidePoweredBy` now warn or throw on removed or miscased options
+
 ## 5.1.1 - 2022-07-23
 
 ### Changed

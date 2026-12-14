@@ -75,4 +75,18 @@ describe("Expect-CT middleware", () => {
       }
     );
   });
+
+  it("throws if passed the miscased `maxage` option", () => {
+    expect(() => expectCt({ maxage: 5 } as any)).toThrow(
+      /^Expect-CT received an unsupported property, `maxage`\. Did you mean to pass `maxAge`\?$/
+    );
+  });
+
+  it("throws if passed the miscased `reportURI` option", () => {
+    expect(() =>
+      expectCt({ reportURI: "https://example.com/report" } as any)
+    ).toThrow(
+      /^Expect-CT received an unsupported property, `reportURI`\. Did you mean to pass `reportUri`\?$/
+    );
+  });
 });
