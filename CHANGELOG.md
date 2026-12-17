@@ -6,6 +6,10 @@
 
 - `helmet.contentSecurityPolicy`, `helmet.expectCt` and `helmet.hidePoweredBy` now warn or throw on removed or miscased options
 
+### Changed
+
+- `helmet()` now sets every other enabled header when a `helmet.contentSecurityPolicy` directive function returns an invalid value. Only the CSP header is left out, and the error is still passed to `next` once.
+
 ## 5.1.1 - 2022-07-23
 
 ### Changed
