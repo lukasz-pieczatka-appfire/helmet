@@ -47,9 +47,17 @@ function getHeaderValueFromOptions(
 
   const directives: string[] = [`max-age=${parseMaxAge(options.maxAge)}`];
 
-  if (options.includeSubDomains === undefined || options.includeSubDomains) {
-    directives.push("includeSubDomains");
+  const includeSubDomains =
+    options.includeSubDomains === undefined ||
+    Boolean(options.includeSubDomains);
+
+  if (options.preload && !includeSubDomains) {
+    throw new Error(
+      "Strict-Transport-Security: `preload` cannot be enabled when `includeSubDomains` is disabled. The HSTS preload list requires the `includeSubDomains` directive."
+    );
   }
+
+  if (includeSubDomains) directives.push("includeSubDomains");
 
   if (options.preload) {
     directives.push("preload");
