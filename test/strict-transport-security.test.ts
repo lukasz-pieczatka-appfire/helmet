@@ -62,6 +62,50 @@ describe("Strict-Transport-Security middleware", () => {
     });
   });
 
+  it("throws if preload is enabled but includeSubDomains is disabled", () => {
+    const message =
+      /^Strict-Transport-Security: `preload` cannot be used when `includeSubDomains` is false\. The HSTS preload list requires `includeSubDomains`\./;
+
+    expect(() =>
+      strictTransportSecurity({ includeSubDomains: false, preload: true })
+    ).toThrow(message);
+    expect(() =>
+      strictTransportSecurity({
+        maxAge: 31536000,
+        includeSubDomains: false,
+        preload: true,
+      })
+    ).toThrow(message);
+  });
+
+  it("allows preload when includeSubDomains is left undefined or true", async () => {
+    await check(
+      strictTransportSecurity({ preload: true, includeSubDomains: undefined }),
+      {
+        "strict-transport-security":
+          "max-age=15552000; includeSubDomains; preload",
+      }
+    );
+    await check(
+      strictTransportSecurity({
+        maxAge: 31536000,
+        includeSubDomains: true,
+        preload: true,
+      }),
+      {
+        "strict-transport-security":
+          "max-age=31536000; includeSubDomains; preload",
+      }
+    );
+  });
+
+  it("allows includeSubDomains to be disabled when preload is disabled", async () => {
+    await check(
+      strictTransportSecurity({ includeSubDomains: false, preload: false }),
+      { "strict-transport-security": "max-age=15552000" }
+    );
+  });
+
   it("throws an error with invalid parameters", () => {
     expect(() => strictTransportSecurity({ maxAge: -123 })).toThrow();
     expect(() =>

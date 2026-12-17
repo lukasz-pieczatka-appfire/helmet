@@ -45,9 +45,19 @@ function getHeaderValueFromOptions(
     },
   ]);
 
+  const includeSubDomains =
+    options.includeSubDomains === undefined ||
+    Boolean(options.includeSubDomains);
+
+  if (options.preload && !includeSubDomains) {
+    throw new Error(
+      "Strict-Transport-Security: `preload` cannot be used when `includeSubDomains` is false. The HSTS preload list requires `includeSubDomains`. Remove `includeSubDomains: false` or `preload: true`."
+    );
+  }
+
   const directives: string[] = [`max-age=${parseMaxAge(options.maxAge)}`];
 
-  if (options.includeSubDomains === undefined || options.includeSubDomains) {
+  if (includeSubDomains) {
     directives.push("includeSubDomains");
   }
 
