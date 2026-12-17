@@ -202,6 +202,155 @@ describe("helmet", () => {
     });
   });
 
+  it("sets the other headers when a Content-Security-Policy directive is invalid", async () => {
+    const app = connect()
+      .use(
+        topLevel({
+          contentSecurityPolicy: {
+            directives: {
+              defaultSrc: ["'self'", () => "bad;value"],
+            },
+          },
+        })
+      )
+      .use(
+        (
+          err: Error,
+          _req: IncomingMessage,
+          res: ServerResponse,
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          _next: () => void
+        ) => {
+          res.statusCode = 500;
+          res.setHeader("Content-Type", "application/json");
+          res.end(JSON.stringify({ message: err.message }));
+        }
+      );
+
+    const response = await supertest(app).get("/").expect(500, {
+      message:
+        'Content-Security-Policy received an invalid directive value for "default-src"',
+    });
+
+    expect(response.headers).toHaveProperty(
+      "cross-origin-embedder-policy",
+      "require-corp"
+    );
+    expect(response.headers).toHaveProperty(
+      "cross-origin-opener-policy",
+      "same-origin"
+    );
+    expect(response.headers).toHaveProperty(
+      "cross-origin-resource-policy",
+      "same-origin"
+    );
+    expect(response.headers).toHaveProperty("expect-ct", "max-age=0");
+    expect(response.headers).toHaveProperty("origin-agent-cluster", "?1");
+    expect(response.headers).toHaveProperty("referrer-policy", "no-referrer");
+    expect(response.headers).toHaveProperty(
+      "strict-transport-security",
+      "max-age=15552000; includeSubDomains"
+    );
+    expect(response.headers).toHaveProperty(
+      "x-content-type-options",
+      "nosniff"
+    );
+    expect(response.headers).toHaveProperty("x-dns-prefetch-control", "off");
+    expect(response.headers).toHaveProperty("x-download-options", "noopen");
+    expect(response.headers).toHaveProperty("x-frame-options", "SAMEORIGIN");
+    expect(response.headers).toHaveProperty(
+      "x-permitted-cross-domain-policies",
+      "none"
+    );
+    expect(response.headers).toHaveProperty("x-xss-protection", "0");
+
+    expect(response.headers).not.toHaveProperty("content-security-policy");
+    expect(response.headers).not.toHaveProperty(
+      "content-security-policy-report-only"
+    );
+    expect(response.headers).not.toHaveProperty("x-powered-by");
+  });
+
+  it("sets neither CSP header when a report-only directive is invalid", async () => {
+    const app = connect()
+      .use(
+        topLevel({
+          contentSecurityPolicy: {
+            directives: {
+              defaultSrc: ["'self'", () => "bad;value"],
+            },
+            reportOnly: true,
+          },
+        })
+      )
+      .use(
+        (
+          err: Error,
+          _req: IncomingMessage,
+          res: ServerResponse,
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
+          _next: () => void
+        ) => {
+          res.statusCode = 500;
+          res.setHeader("Content-Type", "application/json");
+          res.end(JSON.stringify({ message: err.message }));
+        }
+      );
+
+    const response = await supertest(app).get("/").expect(500, {
+      message:
+        'Content-Security-Policy received an invalid directive value for "default-src"',
+    });
+
+    expect(response.headers).not.toHaveProperty("content-security-policy");
+    expect(response.headers).not.toHaveProperty(
+      "content-security-policy-report-only"
+    );
+    expect(response.headers).toHaveProperty("x-frame-options", "SAMEORIGIN");
+  });
+
+  it("calls `next` once with the error after the remaining middlewares run", () => {
+    const res = { setHeader: jest.fn(), removeHeader: jest.fn() };
+    const next = jest.fn();
+
+    topLevel({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'", () => "bad;value"],
+        },
+      },
+    })({} as any, res as any, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    const error = next.mock.calls[0][0];
+    expect(error).toBeInstanceOf(Error);
+    expect(error.message).toBe(
+      'Content-Security-Policy received an invalid directive value for "default-src"'
+    );
+    expect(res.setHeader).toHaveBeenCalledTimes(13);
+    expect(res.setHeader).not.toHaveBeenCalledWith(
+      "Content-Security-Policy",
+      expect.anything()
+    );
+    expect(res.removeHeader).toHaveBeenCalledWith("X-Powered-By");
+
+    const lastSetHeaderOrder = Math.max(
+      ...res.setHeader.mock.invocationCallOrder
+    );
+    expect(lastSetHeaderOrder).toBeLessThan(next.mock.invocationCallOrder[0]!);
+  });
+
+  it("calls `next` once with no error when every middleware succeeds", () => {
+    const res = { setHeader: jest.fn(), removeHeader: jest.fn() };
+    const next = jest.fn();
+
+    topLevel()({} as any, res as any, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(next).toHaveBeenCalledWith();
+    expect(res.setHeader).toHaveBeenCalledTimes(14);
+  });
+
   describe("warnings", () => {
     beforeEach(() => {
       jest.spyOn(console, "warn").mockImplementation(() => {});
