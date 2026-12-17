@@ -28,7 +28,7 @@ app.use(
 );
 ```
 
-Some browsers let you submit your site's HSTS to be baked into the browser. You can add `preload` to the header with the following code. You can check your eligibility and submit your site at [hstspreload.org](https://hstspreload.org/).
+Some browsers let you submit your site's HSTS to be baked into the browser. You can add `preload` to the header with the following code. You can check your eligibility and submit your site at [hstspreload.org](https://hstspreload.org/). Passing `preload: true` with `includeSubDomains: false` throws an error, because the preload list requires `includeSubDomains`.
 
 ```javascript
 app.use(
