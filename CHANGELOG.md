@@ -6,6 +6,10 @@
 
 - `helmet.contentSecurityPolicy`, `helmet.expectCt` and `helmet.hidePoweredBy` now warn or throw on removed or miscased options
 
+### Changed
+
+- `helmet.hsts` now throws if `preload` is enabled while `includeSubDomains` is `false`, because the HSTS preload list requires `includeSubDomains`
+
 ## 5.1.1 - 2022-07-23
 
 ### Changed

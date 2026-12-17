@@ -6,6 +6,10 @@
 
 - TypeScript type definitions. See [#25](https://github.com/helmetjs/hsts/pull/25)
 
+### Changed
+
+- `helmet.hsts` now throws if `preload` is enabled while `includeSubDomains` is `false`, because the HSTS preload list requires `includeSubDomains`
+
 ### Removed
 
 - Dropped support for `includeSubdomains` with a lowercase D. See [#231](https://github.com/helmetjs/helmet/issues/231)

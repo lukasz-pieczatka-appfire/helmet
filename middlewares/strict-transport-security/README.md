@@ -34,7 +34,7 @@ Some browsers let you submit your site's HSTS to be baked into the browser. You 
 app.use(
   strictTransportSecurity({
     maxAge: 31536000, // Must be at least 1 year to be approved
-    includeSubDomains: true, // Must be enabled to be approved
+    includeSubDomains: true, // Must stay enabled; the middleware throws if this is false while `preload` is true
     preload: true,
   })
 );
